@@ -1,4 +1,37 @@
 [
-  {"name": "The Rich Man", "img": "cast/rich-man.png", "story": "The Rich Man and Lazarus", "url": "https://youtube.com/shorts/cWlozo7GRfM", "date": "2026-12-17"},
-  {"name": "Lazarus", "img": "cast/lazarus.png", "story": "The Rich Man and Lazarus", "url": "https://youtube.com/shorts/cWlozo7GRfM", "date": "2026-12-17"}
+  {
+    "name": "The Rich Man",
+    "img": "cast/rich-man.png",
+    "story": "The Rich Man and Lazarus",
+    "url": "https://youtube.com/shorts/cWlozo7GRfM",
+    "date": "2026-12-17"
+  },
+  {
+    "name": "Lazarus",
+    "img": "cast/lazarus.png",
+    "story": "The Rich Man and Lazarus",
+    "url": "https://youtube.com/shorts/cWlozo7GRfM",
+    "date": "2026-12-17"
+  },
+  {
+    "name": "Paul",
+    "img": "cast/paul.png",
+    "story": "Is Money the Root of All Evil?",
+    "url": "https://www.tiktok.com/@drawntotheword777/video/7720462752900222221",
+    "date": "2026-12-17"
+  },
+  {
+    "name": "The Daughter",
+    "img": "cast/daughter.png",
+    "story": "Is Money the Root of All Evil?",
+    "url": "https://www.tiktok.com/@drawntotheword777/video/7720462752900222221",
+    "date": "2026-12-17"
+  },
+  {
+    "name": "The Man with the Coin",
+    "img": "cast/money-man.png",
+    "story": "Is Money the Root of All Evil?",
+    "url": "https://www.tiktok.com/@drawntotheword777/video/7720462752900222221",
+    "date": "2026-12-17"
+  }
 ]
