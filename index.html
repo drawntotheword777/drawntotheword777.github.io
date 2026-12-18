@@ -32,6 +32,8 @@
   main { position:relative; z-index:1; width:100%; max-width:460px; margin:0 auto; padding:44px 20px 60px; text-align:center; }
   .panel { background:rgba(6,20,51,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
            border:3px solid rgba(255,255,255,.85); border-radius:28px; padding:30px 22px 26px; box-shadow:0 10px 0 rgba(6,20,51,.45); }
+  .jesus { display:block; width:170px; margin:0 auto -18px; position:relative; z-index:2; pointer-events:none; user-select:none;
+           filter:drop-shadow(0 0 28px rgba(255,255,255,.9)) drop-shadow(0 6px 0 rgba(6,20,51,.35)); animation:bob 5s ease-in-out infinite; }
   .logo { width:140px; height:140px; border-radius:50%; border:6px solid #fff; box-shadow:0 0 0 5px var(--navy), 0 0 50px rgba(255,255,255,.6); object-fit:cover; }
   h1 { font-family:Impact, "Arial Black", sans-serif; font-weight:400; font-size:42px; line-height:1; margin-top:20px; letter-spacing:1px;
        text-shadow:3px 3px 0 var(--navy), -2px -2px 0 var(--navy), 2px -2px 0 var(--navy), -2px 2px 0 var(--navy), 5px 6px 0 var(--navy); }
@@ -50,12 +52,13 @@
   .latest a { display:block; margin-top:6px; color:#fff; font-weight:900; font-size:19px; }
   .castline { margin-top:18px; font-size:14px; color:var(--sky); }
   footer { margin-top:22px; font-size:13px; color:rgba(255,255,255,.75); }
-  @media (prefers-reduced-motion:reduce) { #cast a { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { #cast a, .jesus { animation:none; } }
 </style>
 </head>
 <body>
 <div id="cast" aria-hidden="true"></div>
 <main>
+  <img class="jesus" src="cast/jesus.png" alt="Jesus" draggable="false">
   <div class="panel">
     <img class="logo" src="logo.jpg" alt="Drawn To The Word logo: a white open Bible on blue rays">
     <h1>DRAWN TO THE WORD</h1>
@@ -84,7 +87,8 @@
 </main>
 <script>
 // Every story adds its characters to cast.json; they fill the background.
-fetch('cast.json').then(r => r.json()).then(cast => {
+fetch('cast.json').then(r => r.json()).then(all => {
+  const cast = all.filter(c => !/jesus/i.test(c.name + c.img));   // Jesus is the one fixed centrepiece, never a cast card
   if (!cast.length) return;
   const newest = cast[cast.length - 1];
   const latest = document.getElementById('latest');
