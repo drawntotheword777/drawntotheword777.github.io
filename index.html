@@ -90,35 +90,49 @@ fetch('cast.json').then(r => r.json()).then(cast => {
   const latest = document.getElementById('latest');
   latest.textContent = newest.story + ' ▶'; latest.href = newest.url;
   document.getElementById('castline').textContent =
-    cast.length + ' characters so far. Every new story adds its characters to this page.';
+    cast.length + ' characters so far. Tap one to watch their story.';
 
   const box = document.getElementById('cast');
+  const main = document.querySelector('main');
   const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  // each character appears once: beside the panel first, then below it as the cast grows
   const draw = () => {
     box.innerHTML = '';
+    document.body.style.minHeight = '';
     const W = document.documentElement.clientWidth;
-    const H = Math.max(document.body.scrollHeight, window.innerHeight);
-    const cw = W < 600 ? 95 : 130, gx = cw * 1.9, ch = cw * 2.6;
-    const cols = Math.ceil(W / gx) + 1, rows = Math.ceil(H / ch) + 1;
-    const cells = Math.max(cols * rows, cast.length);
-    // newest characters first, then repeat the cast until the page is full
-    const order = cast.slice().reverse();
-    for (let i = 0; i < cells; i++) {
-      const c = order[i % order.length];
-      const col = i % cols, row = Math.floor(i / cols);
-      const a = document.createElement('a');
-      a.href = c.url; a.title = c.name + ' · ' + c.story; a.tabIndex = -1;
-      const w = cw * (0.7 + rnd(i) * 0.35);
-      a.style.width = w + 'px';
-      a.style.left = (col * gx - cw * 0.5 + rnd(i + 9) * cw * 0.5 + (row % 2) * gx * 0.5) + 'px';
-      a.style.top = (row * ch - ch * 0.2 + rnd(i + 3) * ch * 0.3) + 'px';
-      a.style.transform = 'rotate(' + ((rnd(i + 5) - .5) * 16) + 'deg)';
-      a.style.animationDelay = (-rnd(i + 7) * 4) + 's';
-      a.style.opacity = 0.9;
-      a.innerHTML = '<img src="' + c.img + '" alt="" loading="lazy">';
-      box.appendChild(a);
+    const m = main.getBoundingClientRect(), top0 = m.top + scrollY, bot0 = top0 + m.height;
+    const cw = W < 600 ? 100 : 140, gx = cw * 1.35, ch = cw * 2.3;
+    const cols = Math.max(1, Math.floor((W - 10) / gx)), x0 = (W - cols * gx) / 2;
+    const order = cast.slice().reverse();            // newest first
+    const cells = [];
+    for (let row = 0; cells.length < order.length && row < 500; row++) {
+      const y = 20 + row * ch, inBand = y < bot0 && y + ch > top0;
+      const rowCells = [];
+      for (let c = 0; c < cols; c++) {
+        const x = x0 + c * gx;
+        if (inBand && x + cw > m.left - 10 && x < m.right + 10) continue;   // keep the panel clear
+        rowCells.push(x);
+      }
+      rowCells.sort((p, q) => Math.abs(p + cw / 2 - W / 2) - Math.abs(q + cw / 2 - W / 2));
+      for (const x of rowCells) cells.push([x, y]);
     }
+    let H = bot0 + 40;
+    order.forEach((c, i) => {
+      const [x, y] = cells[i];
+      const a = document.createElement('a');
+      a.href = c.url; a.title = c.name + ' · ' + c.story; a.setAttribute('aria-label', c.name + ', watch ' + c.story);
+      const w = cw * (0.85 + rnd(i) * 0.15);
+      a.style.width = w + 'px';
+      a.style.left = (x + (gx - w) / 2 + (rnd(i + 9) - .5) * cw * 0.2) + 'px';
+      a.style.top = (y + rnd(i + 3) * ch * 0.12) + 'px';
+      a.style.transform = 'rotate(' + ((rnd(i + 5) - .5) * 12) + 'deg)';
+      a.style.animationDelay = (-rnd(i + 7) * 4) + 's';
+      a.innerHTML = '<img src="' + c.img + '" alt="' + c.name + '">';
+      box.appendChild(a);
+      H = Math.max(H, y + ch + 20);
+    });
     box.style.height = H + 'px';
+    document.body.style.minHeight = H + 'px';
   };
   draw(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 });
