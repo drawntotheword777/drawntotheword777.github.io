@@ -32,7 +32,7 @@
   #cast a { text-decoration:none; }
   @keyframes bob { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
 
-  main { position:relative; z-index:1; width:100%; max-width:460px; margin:0 auto; padding:44px 20px 60px; text-align:center; }
+  main { position:relative; z-index:1; width:100%; max-width:460px; margin:0 auto; padding:44px 20px 30px; text-align:center; }
   .panel { background:rgba(6,20,51,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
            border:3px solid rgba(255,255,255,.85); border-radius:28px; padding:30px 22px 26px; box-shadow:0 10px 0 rgba(6,20,51,.45); }
   .jesus { display:block; width:170px; margin:0 auto -18px; position:relative; z-index:2; pointer-events:none; user-select:none;
@@ -54,7 +54,7 @@
   .latest h2 { font-family:Impact, "Arial Black", sans-serif; font-weight:400; font-size:15px; letter-spacing:2px; color:var(--sky); }
   .latest a { display:block; margin-top:6px; color:#fff; font-weight:900; font-size:19px; }
   .castline { margin-top:18px; font-size:14px; color:var(--sky); }
-  footer { margin-top:22px; font-size:13px; color:rgba(255,255,255,.75); }
+  footer { position:absolute; left:0; right:0; z-index:1; padding:0 20px; text-align:center; font-size:13px; color:rgba(255,255,255,.75); }
   @media (prefers-reduced-motion:reduce) { #cast a, .jesus { animation:none; } }
 </style>
 </head>
@@ -86,8 +86,8 @@
     </section>
     <p class="castline" id="castline"></p>
   </div>
-  <footer>Made with love and AI. Look up the verse yourself 📖</footer>
 </main>
+<footer>Made with love and AI. Look up the verse yourself 📖</footer>
 <script>
 // One main character per story shows; the others stay in cast.json with "hidden": true.
 fetch('cast.json').then(r => r.json()).then(all => {
@@ -139,7 +139,9 @@ fetch('cast.json').then(r => r.json()).then(all => {
       H = Math.max(H, y + ch + 20);
     });
     box.style.height = H + 'px';
-    document.body.style.minHeight = H + 'px';
+    const foot = document.querySelector('footer');   // always below the last character
+    foot.style.top = (H + 10) + 'px';
+    document.body.style.minHeight = Math.max(innerHeight, H + 10 + foot.offsetHeight + 24) + 'px';
   };
   draw(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 });
