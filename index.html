@@ -21,12 +21,15 @@
       var(--blue);
     background-attachment:fixed;
   }
-  /* the cast: every character from every story, scattered behind the page */
+  /* the cast: the main character of each story, scattered behind the page */
   #cast { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
   #cast a { position:absolute; pointer-events:auto; display:block; transform-origin:50% 100%;
             animation:bob 4s ease-in-out infinite; filter:drop-shadow(0 6px 0 rgba(6,20,51,.35)); transition:transform .2s; }
   #cast a:hover { animation-play-state:paused; transform:scale(1.08) rotate(0deg) !important; }
   #cast img { display:block; width:100%; height:auto; }
+  #cast b { display:block; width:116%; margin:6px 0 0 -8%; padding:4px 6px; border-radius:10px; background:#fff; color:var(--navy); border:2px solid var(--navy);
+            font-size:12px; line-height:1.2; font-weight:900; text-align:center; }
+  #cast a { text-decoration:none; }
   @keyframes bob { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
 
   main { position:relative; z-index:1; width:100%; max-width:460px; margin:0 auto; padding:44px 20px 60px; text-align:center; }
@@ -86,15 +89,15 @@
   <footer>Made with love and AI. Look up the verse yourself 📖</footer>
 </main>
 <script>
-// Every story adds its characters to cast.json; they fill the background.
+// One main character per story shows; the others stay in cast.json with "hidden": true.
 fetch('cast.json').then(r => r.json()).then(all => {
-  const cast = all.filter(c => !/jesus/i.test(c.name + c.img));   // Jesus is the one fixed centrepiece, never a cast card
+  const cast = all.filter(c => !c.hidden && !/jesus/i.test(c.name + c.img));   // Jesus is the one fixed centrepiece, never a cast card
   if (!cast.length) return;
   const newest = cast[cast.length - 1];
   const latest = document.getElementById('latest');
   latest.textContent = newest.story + ' ▶'; latest.href = newest.url;
   document.getElementById('castline').textContent =
-    cast.length + ' characters so far. Tap one to watch their story.';
+    'Tap a character to watch their story 👆';
 
   const box = document.getElementById('cast');
   const main = document.querySelector('main');
@@ -105,7 +108,7 @@ fetch('cast.json').then(r => r.json()).then(all => {
     document.body.style.minHeight = '';
     const W = document.documentElement.clientWidth;
     const m = main.getBoundingClientRect(), top0 = m.top + scrollY, bot0 = top0 + m.height;
-    const cw = W < 600 ? 100 : 140, gx = cw * 1.35, ch = cw * 2.3;
+    const cw = W < 600 ? 100 : 140, gx = cw * 1.35, ch = cw * 2.3 + 54;   // room for the story title
     const cols = Math.max(1, Math.floor((W - 10) / gx)), x0 = (W - cols * gx) / 2;
     const order = cast.slice().reverse();            // newest first
     const cells = [];
@@ -131,7 +134,7 @@ fetch('cast.json').then(r => r.json()).then(all => {
       a.style.top = (y + rnd(i + 3) * ch * 0.12) + 'px';
       a.style.transform = 'rotate(' + ((rnd(i + 5) - .5) * 12) + 'deg)';
       a.style.animationDelay = (-rnd(i + 7) * 4) + 's';
-      a.innerHTML = '<img src="' + c.img + '" alt="' + c.name + '">';
+      a.innerHTML = '<img src="' + c.img + '" alt="' + c.name + '"><b>' + c.story + '</b>';
       box.appendChild(a);
       H = Math.max(H, y + ch + 20);
     });
